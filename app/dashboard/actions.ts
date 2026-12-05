@@ -78,7 +78,7 @@ if (formData.totalDays > remaining) {
     return { error: `Insufficient balance. You only have ${remaining} days left.` }
 }
 
-const { error: insertError } = await supabase.from ('leave_request').insert ({
+const { error: insertError } = await supabase.from ('leave_requests').insert ({
     user_id: user.id,
     leave_type_id: formData.leaveTypeId,
     start_date: formData.startDate,

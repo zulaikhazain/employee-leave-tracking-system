@@ -3,12 +3,16 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import {SignOutButton } from '@/components/SignOutButton';
 import { ApplyLeaveModal }  from '@/components/ApplyLeaveModal';
+import { connection } from 'next/server';
+
+export const instant = false;
 
 export default async function DashboardPage ({
     searchParams,
 }: {
     searchParams: Promise <{ action?: string; error?: string }>;
 }) {
+    await connection(); 
     const resolvedParams = await searchParams;
     const isApplyOpen = resolvedParams.action === 'apply';
 
@@ -27,12 +31,14 @@ export default async function DashboardPage ({
     .eq('id', user.id)
     .single();
 
-    const currentYear = new Date ().getFullYear();
-    const { data: balances } = await supabase
+    const currentYear = new Date().getFullYear();
+    const { data: balances, error: balError } = await supabase
     .from ('leave_balances')
     .select ('leave_type_id, total_days, used_days, pending_days, leave_types(id, name, requires_attachment)')
     .eq('user_id', user.id)
     .eq('year', currentYear);
+
+    console.log('BALANCE CHECK:', { userId:user.id, currentYear, balances, balError});
 
     const { data: requests } = await supabase
     .from ('leave_requests')
@@ -51,8 +57,14 @@ export default async function DashboardPage ({
     const annualRemaining = annualBal
     ? Number (annualBal.total_days) -
     Number (annualBal.used_days) -
-    Number (sickBal?.pending_days)
+    Number (annualBal?.pending_days)
     : 0;
+
+    const sickRemaining = sickBal
+    ? Number (sickBal.total_days) -
+    Number (sickBal.used_days) -
+    Number (sickBal.pending_days)
+    :0;
 
     const pendingCount =
     requests?.filter((r) => r.status === 'pending').length ?? 0;
@@ -91,7 +103,7 @@ export default async function DashboardPage ({
 
                 {/* Unauthorized redirect banner (from middleware) */}
                 {resolvedParams.error === 'unauthorized' && (
-                    <div className = "rounded-lg border border-red-800 bg-red-950/50 p-3text-sm text-red-300">
+                    <div className = "rounded-lg border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
                         Access Denied: You do not have permission to view that page.
                     </div>
                 )}
@@ -111,7 +123,7 @@ export default async function DashboardPage ({
                             Sick Leave Remaining
                         </p>
 
-                        <p className="mt-2 text-3xl font-bold text-emeral-400">
+                        <p className="mt-2 text-3xl font-bold text-emerald-400">
                             {sickRemaining} <span className="text-sm font-normal text-slate-400"> days </span>
                         </p>
                     </div>
@@ -152,12 +164,36 @@ export default async function DashboardPage ({
                           ? `${req.start_date} (${req.session.toUpperCase()})`
                           : `${req.start_date} → ${req.end_date}`}
                       </td>
-                                    </tr>
-                                ) )</tbody>
-                            </table>
-                        </div>}
-                </section>
-            </div>
-        </main>
-    )
+                      <td className="py-3.5 pr-4 text-slate-300">
+                        {req.leave_types?.name}
+                      </td>
+                      <td className="py-3.5 pr-4 text-slate-300">
+                        {req.total_days}
+                      </td>
+                      <td className="py-3.5">
+                        <span
+                        className = {`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
+                            statusStyles[req.status] || ''
+                        }`}
+                        >
+                            {req.status}
+                        </span>
+                      </td>
+                    </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+        )}
+    </section>
+</div>
+
+{/* Apply Leave Modal (/dashboard?action=apply)*/}
+< ApplyLeaveModal
+isOpen={isApplyOpen}
+balances={(balances as any) || []}
+userId={user.id}
+/>
+</main>
+    );
 }

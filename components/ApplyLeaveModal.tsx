@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/utils/supabase/client';
 import { submitLeaveRequest } from '@/app/dashboard/actions'
@@ -40,6 +40,12 @@ export function ApplyLeaveModal ({
     const [file, setFile] = useState < File | null > (null);
     const [loading, setLoading] = useState (false);
     const [errorMsg, setErrorMsg] = useState ('');
+
+    useEffect(() => {
+  if (!leaveTypeId && balances.length > 0) {
+    setLeaveTypeId(balances[0].leave_type_id);
+  }
+}, [balances, leaveTypeId]);
 
     const selectedBalance = balances.find ((b) => b.leave_type_id ===leaveTypeId);
     const remainingDays = selectedBalance
