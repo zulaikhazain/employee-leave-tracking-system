@@ -39,7 +39,7 @@ export default async function CalendarPage () {
                         <div>
                             <h1 className="text-2xl font-bold"> Leave Calendar</h1>
                             <p className="text-sm text-slate-400">
-                                Approved.
+                                Approved Leave
                             </p>
                         </div>
 
