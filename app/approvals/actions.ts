@@ -36,7 +36,7 @@ async function sendDecisionEmail ({
         },
 
         body: JSON.stringify ({
-            from: 'Leave Portal <dashboard@resend.dev>',
+            from: 'Leave Portal <onboarding@resend.dev>',
             to: [toEmail],
             subject,
             html,

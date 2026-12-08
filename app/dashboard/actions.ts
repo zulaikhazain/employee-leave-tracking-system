@@ -47,7 +47,7 @@ const { data: overlaps, error: overlapError} = await supabase
 .gte ('end_date', formData.startDate);
 
 if (overlapError) {
-    return { error: 'Fail to check existing leave dates'};
+    return { error: `Fail to check existing leave dates: ${overlapError.message}` };
 };
 
 if (overlaps && overlaps.length > 0) {

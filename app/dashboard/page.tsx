@@ -92,6 +92,21 @@ export default async function DashboardPage ({
 
                     <div className = "flex items-center gap-3">
                         <Link
+                        href="/calendar"
+                        className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+                        >
+                            Calendar
+                        </Link>
+
+                        {(profile?.role === 'manager' || profile?.role === 'hr_admin') && (
+                            <Link
+                            href="/approvals"
+                            className="rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:bg-slate-800"
+                            >
+                                Approvals 
+                            </Link>
+                        )}
+                        <Link
                         href="/dashboard?action=apply"
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
                         >
