@@ -106,6 +106,15 @@ export default async function DashboardPage ({
                                 Approvals 
                             </Link>
                         )}
+
+                        {profile?.role === 'hr_admin' && (
+                            <Link
+                            href="/admin/employees"
+                            className="rounded-lg border border-purple-500/40 bg-purple-950/40 px-4 py-2 text-sm font-semibold text-purple-200 transition hover:bg-purple-900/50"
+                            > HR Admin
+                            </Link>
+                        )}
+                        
                         <Link
                         href="/dashboard?action=apply"
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-500"
