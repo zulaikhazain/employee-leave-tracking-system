@@ -3,16 +3,12 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import {SignOutButton } from '@/components/SignOutButton';
 import { ApplyLeaveModal }  from '@/components/ApplyLeaveModal';
-import { connection } from 'next/server';
-
-export const instant = false;
 
 export default async function DashboardPage ({
     searchParams,
 }: {
     searchParams: Promise <{ action?: string; error?: string }>;
 }) {
-    await connection(); 
     const resolvedParams = await searchParams;
     const isApplyOpen = resolvedParams.action === 'apply';
 
